@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>Quantum Expedition — Endless Frontier</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#080d19;--panel:#101a2b;--line:rgba(154,184,233,.16);--text:#eef4ff;--muted:#91a2c2;--cyan:#70f1df;--violet:#a994ff;--gold:#ffd083;--green:#8be3a8;--shadow:0 18px 55px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif}
+button{font:inherit}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 10% 10%,rgba(92,76,181,.17),transparent 34%),radial-gradient(ellipse at 86% 40%,rgba(25,142,155,.12),transparent 36%),linear-gradient(180deg,transparent,#080d19 92%)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(8,13,25,.84);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07)}
+.nav{max-width:1350px;margin:auto;min-height:72px;padding:9px 4vw;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;min-width:220px;font-weight:700;font-size:12px;letter-spacing:.12em}.mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid #70f1df88;border-radius:9px;color:var(--cyan);font-size:18px}.brand span{color:var(--cyan)}
+.links{display:flex;gap:3px;flex:1;overflow:auto}.navbtn{border:0;background:transparent;color:#a2b0cb;padding:10px;border-radius:8px;white-space:nowrap;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.navbtn:hover,.navbtn.active{color:white;background:#ffffff0d}.navbtn.active{box-shadow:inset 0 -2px var(--cyan)}
+.hud{display:flex;gap:5px}.resource{border:1px solid var(--line);background:#111b2ecc;border-radius:8px;padding:7px 8px;font:9px "DM Mono",monospace;color:#aab8d4;white-space:nowrap}.resource b{color:var(--cyan);font-weight:500}.resource.gold b{color:var(--gold)}.resource.violet b{color:var(--violet)}
+main{max-width:1350px;margin:auto;padding:0 4vw 55px}.view{display:none;animation:fade .25s}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:flex;align-items:center;gap:8px;color:var(--cyan);font:9px "DM Mono",monospace;letter-spacing:.17em;text-transform:uppercase}.kicker:before{content:"";width:24px;height:1px;background:var(--cyan)}
+.hero{min-height:415px;padding:58px 0 35px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:25px}
+h1{font-size:clamp(45px,6.8vw,80px);line-height:.92;letter-spacing:-.075em;margin:20px 0;font-weight:600}h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px #e0eaffc7}
+.lede{max-width:540px;color:#a6b5d0;font-size:13px;line-height:1.85}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}
+.btn{border:1px solid var(--line);border-radius:8px;background:#ffffff0a;color:var(--text);padding:10px 13px;font-size:9px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:.2s}.btn:hover:not(:disabled){transform:translateY(-2px);border-color:#70f1df88}.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#071519;font-weight:700}.btn.purple{background:#a994ff20;border-color:#a994ff66;color:#d4caff}.btn.small{padding:8px 10px;font-size:8px}.btn:disabled{opacity:.42;cursor:not-allowed}
+.art{height:310px;position:relative;display:grid;place-items:center}.orbit{position:absolute;width:360px;height:135px;border:1px solid #9dbdff44;border-radius:50%;transform:rotate(-23deg)}.orbit.two{width:430px;height:180px;transform:rotate(53deg);border-style:dashed}.orbit.three{width:260px;height:260px;transform:rotate(10deg)}
+.planet{width:185px;height:185px;border-radius:50%;background:radial-gradient(circle at 28% 25%,#d7f4e9,#79c8c6 10%,#426d9e 34%,#24265f 70%,#11162e);box-shadow:inset -25px -20px 37px #070b1c,0 0 75px #5eabd844;position:relative;overflow:hidden;animation:float 7s infinite ease-in-out}.planet:after{content:"";position:absolute;inset:25% -10%;background:repeating-linear-gradient(165deg,transparent 0 12px,#e1f9ff24 13px 16px,transparent 17px 29px);transform:rotate(-19deg)}.moon{position:absolute;right:14%;top:16%;width:33px;height:33px;border-radius:50%;background:radial-gradient(circle at 30% 27%,#fff,#aab8d2 58%,#515a78)}
+.artlabel{position:absolute;color:#9aafd0;font:8px "DM Mono",monospace;letter-spacing:.12em}.artlabel.a{left:2%;top:8%}.artlabel.b{right:0;bottom:7%}.chip{position:absolute;padding:9px 11px;background:#0c1526e8;border:1px solid var(--line);border-radius:8px;color:#9caccb;font:8px "DM Mono",monospace}.chip strong{display:block;color:var(--cyan);font-size:12px;margin-top:4px}.chip.a{left:0;bottom:12%}.chip.b{right:0;top:12%}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:35px 0 14px}.sectionhead h2{font-size:25px;letter-spacing:-.04em;margin:8px 0 0}.micro{color:#8192b2;font:8px "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.panel{background:linear-gradient(145deg,#131e33e8,#0c1322eb);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{padding:15px;min-height:100px}.statlabel{font:8px "DM Mono",monospace;color:#9aabc9;letter-spacing:.12em}.statvalue{font-size:25px;font-weight:600;margin-top:9px}.statnote{font-size:9px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:1.15fr .85fr;gap:11px}.missioncard,.logcard{padding:18px}.cardtitle{font-size:17px;margin:12px 0 5px}.copy{font-size:10px;line-height:1.7;color:var(--muted);margin:0}
+.track{height:5px;background:#ffffff15;border-radius:50px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .3s}.meta{display:flex;justify-content:space-between;font:8px "DM Mono",monospace;color:#a1b0cc}
+.loglist{display:grid;gap:9px;margin-top:12px}.logrow{display:flex;gap:8px;color:#bdc8df;font-size:9px;line-height:1.5}.logicon{width:22px;height:22px;display:grid;place-items:center;flex:none;background:#70f1df19;border-radius:6px;color:var(--cyan)}.logrow small{display:block;font:8px "DM Mono",monospace;color:#7687a8;margin-top:2px}
+.pagetitle{padding:40px 0 22px;display:flex;justify-content:space-between;align-items:end;gap:14px}.pagetitle h1{font-size:clamp(36px,5vw,55px);margin:11px 0 0}.pagetitle p{max-width:460px;color:var(--muted);font-size:10px;line-height:1.7;margin:0}
+.sectorbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;margin-bottom:11px;flex-wrap:wrap}.sectorbar strong{display:block;font-size:14px}.sectorbar small{color:var(--muted);font:8px "DM Mono",monospace;letter-spacing:.1em}
+.planets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.planetcard{padding:14px;text-align:left;color:var(--text);cursor:pointer;transition:.2s}.planetcard:hover,.planetcard.selected{border-color:#70f1df80;transform:translateY(-2px)}.planetcard.selected{background:linear-gradient(145deg,#1a3241ee,#0d1628f2)}
+.sphere{width:72px;height:72px;border-radius:50%;margin:2px auto 12px;box-shadow:inset -13px -11px 20px #03081499,0 0 25px var(--glow);position:relative}.sphere:after{content:"";position:absolute;inset:18px 0;border-radius:50%;background:repeating-linear-gradient(170deg,transparent 0 8px,#ffffff22 9px 11px,transparent 12px 18px)}
+.planetcard h3{font-size:13px;margin:0 0 4px}.planetcard p{font:8px "DM Mono",monospace;color:var(--muted);margin:0}.planetcard .scanlabel{display:block;margin-top:9px;color:var(--green);font:8px "DM Mono",monospace}
+.detail{padding:17px;margin-top:11px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}.detail h3{font-size:19px;margin:7px 0}.detail p{color:var(--muted);font-size:10px;line-height:1.7;margin:0;max-width:650px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pill{font:8px "DM Mono",monospace;color:#b7c4de;border:1px solid var(--line);background:#ffffff08;padding:6px 8px;border-radius:6px}.detailactions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.result{display:none;padding:13px 15px;margin-top:10px;border:1px solid #70f1df44;background:#70f1df0d;border-radius:8px;color:#c5d9e8;font-size:10px;line-height:1.7}.result.show{display:block}
+.notice{padding:12px 14px;border:1px solid #ffd08333;background:#ffd0830e;border-radius:8px;color:#dacba8;font-size:9px;line-height:1.6;margin-top:11px}
+.missions,.ships{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.objective{padding:16px;display:flex;gap:11px}.objicon{width:30px;height:30px;display:grid;place-items:center;flex:none;background:#a994ff22;color:#cfc4ff;border-radius:8px}.objective h3{font-size:13px;margin:0 0 4px}.objective p{font-size:9px;color:var(--muted);line-height:1.6;margin:0}.reward{font:8px "DM Mono",monospace;color:var(--gold);margin-top:8px}
+.todo{padding:16px;border-style:dashed;background:#11192b88;margin-top:11px}.todo h3{font-size:15px;margin:8px 0 5px}
+.ship{padding:17px}.shipart{height:70px;display:grid;place-items:center;font-size:44px;color:var(--cyan);text-shadow:0 0 22px #70f1df55}.ship h3{font-size:16px;margin:8px 0 4px}.ship p{font-size:9px;color:var(--muted);line-height:1.6;min-height:29px}.shipstats{display:flex;gap:6px;margin:11px 0}.shipstats span{flex:1;text-align:center;border:1px solid var(--line);padding:7px 3px;border-radius:6px;font:8px "DM Mono",monospace;color:var(--muted)}.shipstats b{display:block;color:var(--cyan);font-size:10px}
+.playlayout{display:grid;grid-template-columns:1fr 250px;gap:11px}.gamepanel{padding:12px}.gamestage{height:340px;border-radius:8px;overflow:hidden;background:#080e1e;border:1px solid var(--line);position:relative}#gameCanvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;background:#050a16bd;backdrop-filter:blur(4px);display:grid;place-items:center;text-align:center;padding:15px}.overlay.hidden{display:none}.overlaybox{max-width:330px}.overlaybox .symbol{font-size:40px;color:var(--cyan)}.overlaybox h3{font-size:21px;margin:7px 0}.overlaybox p{font-size:9px;line-height:1.7;color:var(--muted);margin:0 0 12px}
+.gameside{padding:16px}.gameside h3{font-size:13px;margin:0 0 11px}.side-stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:9px;color:var(--muted)}.side-stat b{color:white;font:9px "DM Mono",monospace}.hint{padding:10px;border:1px solid var(--line);border-radius:7px;margin-top:12px;font-size:8px;color:var(--muted);line-height:1.7}
+.mobilecontrols{display:none;justify-content:center;gap:6px;margin-top:9px}.mobilecontrols button{width:42px;height:36px;background:#ffffff0d;border:1px solid var(--line);border-radius:7px;color:white}
+.footer{max-width:1350px;margin:auto;padding:20px 4vw;border-top:1px solid #ffffff12;display:flex;justify-content:space-between;gap:9px;color:#6f7e9e;font:8px "DM Mono",monospace;letter-spacing:.1em}
+.toast{position:fixed;z-index:50;right:17px;bottom:17px;max-width:min(340px,calc(100vw - 34px));padding:11px 14px;background:#172842;border:1px solid #70f1df55;border-radius:8px;color:#ecffff;font-size:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(9px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media(max-width:1050px){.nav{gap:9px}.brand{min-width:auto}.navbtn{padding:9px 7px}.resource{font-size:8px;padding:6px}}
+@media(max-width:800px){.nav{flex-wrap:wrap}.brand{flex:1}.links{order:3;flex-basis:100%}.hud{order:2}.hero{grid-template-columns:1fr;padding-top:43px}.art{height:270px}.columns,.playlayout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.brand{font-size:10px}.hud{width:100%;justify-content:space-between}.navbtn{font-size:8px}.hero{padding-top:35px}.art{transform:scale(.76);margin:-8px -30px;height:225px}.lede{font-size:11px}.sectionhead,.pagetitle{align-items:flex-start;flex-direction:column}.planets{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:1fr}.detailactions{justify-content:flex-start}.missions,.ships{grid-template-columns:1fr}.gamestage{height:310px}.mobilecontrols{display:flex}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas><div class="glow"></div>
+<header class="topbar"><div class="nav">
+  <div class="brand"><div class="mark">✧</div><div>QUANTUM <span>EXPEDITION</span></div></div>
+  <nav class="links" aria-label="Main navigation">
+    <button class="navbtn active" data-view="command">Command</button><button class="navbtn" data-view="galaxy">Galaxy</button><button class="navbtn" data-view="missions">Missions</button><button class="navbtn" data-view="hangar">Hangar</button><button class="navbtn" data-view="flight">Flight</button>
+  </nav>
+  <div class="hud"><div class="resource">⛽ FUEL <b id="fuelHud">100</b></div><div class="resource gold">◈ CR <b id="creditsHud">120</b></div><div class="resource violet">✦ DATA <b id="dataHud">0</b></div></div>
+</div></header>
+<main>
+<section class="view active" id="command">
+  <div class="hero"><div>
+    <div class="kicker">Interstellar exploration initiative / 2189</div>
+    <h1>EVERY STAR<br><em>HIDES A SECRET.</em></h1>
+    <p class="lede">The frontier doesn't end at the edge of the map. Pilot your ship through uncharted sectors, investigate distant worlds and follow the traces of a civilization that vanished before humanity reached the stars.</p>
+    <div class="actions"><button class="btn primary" data-go="galaxy">Open galaxy chart ↗</button><button class="btn" data-go="flight">Enter flight simulator</button></div>
+  </div>
+  <div class="art"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="planet"></div><div class="moon"></div><div class="artlabel a">SECTOR QX-00 / FRONTIER</div><div class="artlabel b">UNKNOWN SIGNAL DETECTED</div><div class="chip a">SHIP STATUS<strong>ALL SYSTEMS GO</strong></div><div class="chip b">SECTORS EXPLORED<strong id="sectorHero">01</strong></div></div></div>
+  <div class="sectionhead"><div><div class="kicker">01 / Expedition overview</div><h2>Command deck</h2></div><div class="micro">PILOT PROFILE / FRONTIER EXPLORER</div></div>
+  <div class="stats">
+    <article class="panel stat"><div class="statlabel">Planets scanned</div><div class="statvalue" id="statScanned">0</div><div class="statnote">Add discoveries to your record</div></article>
+    <article class="panel stat"><div class="statlabel">Sectors explored</div><div class="statvalue" id="statSectors">1</div><div class="statnote">The frontier keeps expanding</div></article>
+    <article class="panel stat"><div class="statlabel">Expedition score</div><div class="statvalue" id="statScore">0000</div><div class="statnote">Earn points through exploration</div></article>
+    <article class="panel stat"><div class="statlabel">Current ship</div><div class="statvalue" id="statShip">Aether</div><div class="statnote">Starter exploration craft</div></article>
+  </div>
+  <div class="sectionhead"><div><div class="kicker">02 / Current objective</div><h2>First Contact Protocol</h2></div><button class="btn small" data-go="missions">Mission board ↗</button></div>
+  <div class="columns"><article class="panel missioncard"><div class="micro">PRIMARY DIRECTIVE / QX-001</div><h3 class="cardtitle">Scan your first world</h3><p class="copy">Choose a planet from the galaxy chart and run a detailed scan. Every world contains a different quantum signature.</p><div class="track"><div class="fill" id="firstProgress"></div></div><div class="meta"><span id="firstText">0 / 1 PLANETS SCANNED</span><span>REWARD / 35 CR</span></div><div class="actions"><button class="btn primary small" data-go="galaxy">Choose a world</button><button class="btn small" id="refuelCommand">Refuel +25 / 20 CR</button></div></article>
+  <article class="panel logcard"><div class="micro">EXPEDITION JOURNAL / RECENT</div><div class="loglist" id="activityLog"></div></article></div>
+  <div class="notice"><b>Frontier protocol:</b> The galaxy is generated one sector at a time. Revisited sectors keep their original planets and discoveries.</div>
+</section>
+
+<section class="view" id="galaxy">
+  <div class="pagetitle"><div><div class="kicker">Navigation / Star chart</div><h1>Chart the unknown.</h1></div><p>Scan worlds, collect resources and travel between sectors. New sectors become available after you uncover the secret of Erebus.</p></div>
+  <div class="panel sectorbar"><div><small>CURRENT SECTOR</small><strong id="sectorName">QX-00 / Solstice Reach</strong><small id="sectorDesc">THE STARTING SYSTEM</small></div><div class="actions" style="margin:0"><button class="btn small" id="prevSector">← Previous</button><button class="btn small" id="nextSector" disabled>Next sector →</button><button class="btn small" id="rescueBtn">Emergency rescue</button></div></div>
+  <div class="planets" id="planetGrid"></div>
+  <div class="panel detail"><div><div class="micro" id="planetType">ROCKY WORLD / QX-00</div><h3 id="planetName">Helion</h3><p id="planetDescription"></p><div class="chips"><span class="pill" id="planetRange"></span><span class="pill" id="planetHazard"></span><span class="pill" id="planetYield"></span></div></div><div class="detailactions"><button class="btn purple" id="scanBtn">◈ Scan planet</button><button class="btn primary" id="travelBtn">Travel / 5 fuel</button></div></div>
+  <div class="result" id="scanResult" aria-live="polite"></div>
+  <div class="notice" id="erebusNotice">Erebus is hidden. Scan all four starter worlds to reveal the anomalous signal.</div>
+</section>
+
+<section class="view" id="missions">
+  <div class="pagetitle"><div><div class="kicker">Operations / Mission control</div><h1>Earn your place.</h1></div><p>Complete exploration directives and evolving contracts to earn credits, expand your research and push deeper into the endless frontier.</p></div>
+  <div class="missions">
+    <article class="panel objective"><div class="objicon">⌖</div><div><h3>First Contact</h3><p>Scan any planet.</p><div class="reward">REWARD / 35 CREDITS</div><span class="micro" id="mScan">IN PROGRESS</span></div></article>
+    <article class="panel objective"><div class="objicon">⇢</div><div><h3>Far Traveller</h3><p>Visit a planet outside the starting world.</p><div class="reward">REWARD / 25 CREDITS</div><span class="micro" id="mTravel">IN PROGRESS</span></div></article>
+    <article class="panel objective"><div class="objicon">✦</div><div><h3>Data Collector</h3><p>Collect 40 quantum data.</p><div class="reward">REWARD / 30 CREDITS</div><span class="micro" id="mData">IN PROGRESS</span></div></article>
+    <article class="panel objective"><div class="objicon">☄</div><div><h3>Asteroid Ace</h3><p>Score 150 points in the flight simulator.</p><div class="reward">REWARD / 40 CREDITS</div><span class="micro" id="mFlight">IN PROGRESS</span></div></article>
+  </div>
+    <div class="sectionhead">
+    <div>
+      <div class="kicker">Discovery / Collection</div>
+      <h2>Aethryn Relic Archive</h2>
+    </div>
+    <div class="micro" id="relicCount">0 / 4 RECOVERED</div>
+  </div>
+  <div class="panel missioncard">
+    <p class="copy">Fragments of the lost Aethryn civilization recovered during exploration.</p>
+    <div id="relicArchiveList" class="loglist">
+      <p class="copy">No relics recovered yet. Keep exploring.</p>
+    </div>
+  </div>
+  <article class="panel missioncard" id="dynamicMissionCard">
+    <div class="micro">INFINITE OPERATIONS / DYNAMIC CONTRACT</div>
+    <h3 class="cardtitle" id="dynamicMissionTitle">Generating mission...</h3>
+    <p class="copy" id="dynamicMissionDescription"></p>
+    <div class="track">
+        <div class="fill" id="dynamicMissionProgress"></div>
+    </div>
+    <div class="meta">
+        <span id="dynamicMissionStatus">0 / 0 COMPLETE</span>
+        <span id="dynamicMissionReward">REWARD</span>
+    </div>
+    <div class="micro" id="dynamicMissionNumber" style="margin-top:12px"></div>
+</article>
+</section>
+
+<section class="view" id="hangar">
+  <div class="pagetitle"><div><div class="kicker">Fleet / Spacecraft selection</div><h1>Choose your vessel.</h1></div><p>Select spacecraft and improve their propulsion, scanner and defensive systems to prepare for deeper exploration.</p></div>
+  <div class="ships">
+    <article class="panel ship"><div class="micro">STARTER CLASS / FREE</div><div class="shipart">✧</div><h3>Aether</h3><p>Balanced starter craft. Reliable and ready for its first voyage.</p><div class="shipstats"><span><b>3 / 5</b>SPEED</span><span><b>2 / 5</b>SHIELD</span><span><b>2 / 5</b>SCAN</span></div><button class="btn primary small shipSelect" data-ship="aether" data-cost="0">Selected</button></article>
+    <article class="panel ship"><div class="micro">EXPLORER CLASS / 70 CR</div><div class="shipart" style="color:var(--violet)">◈</div><h3>Vanguard</h3><p>Fast long-range vessel with a wider scanner array.</p><div class="shipstats"><span><b>4 / 5</b>SPEED</span><span><b>3 / 5</b>SHIELD</span><span><b>3 / 5</b>SCAN</span></div><button class="btn small shipSelect" data-ship="vanguard" data-cost="70">Unlock / 70 CR</button></article>
+    <article class="panel ship"><div class="micro">QUANTUM CLASS / 120 CR</div><div class="shipart" style="color:var(--gold)">⟡</div><h3>Paradox</h3><p>Experimental ship designed for the farthest reaches of space.</p><div class="shipstats"><span><b>5 / 5</b>SPEED</span><span><b>4 / 5</b>SHIELD</span><span><b>5 / 5</b>SCAN</span></div><button class="btn small shipSelect" data-ship="paradox" data-cost="120">Unlock / 120 CR</button></article>
+  </div>
+  <article class="panel todo"><div class="micro">ENGINEERING / MODULES</div><h3>Ship upgrades</h3><p class="copy">Improve propulsion, scanning and defensive systems with credits.</p></article>
+</section>
+
+<section class="view" id="flight">
+  <div class="pagetitle"><div><div class="kicker">Training / Pilot simulator</div><h1>Asteroid run.</h1></div><p>Steer through a debris field, avoid asteroids and collect energy orbs. Survive as long as possible.</p></div>
+  <div class="playlayout"><div class="panel gamepanel"><div class="micro" style="padding:3px 3px 10px">QX-07 / DEBRIS CORRIDOR · BEST / <span id="bestScore">000</span></div><div class="gamestage"><canvas id="gameCanvas" width="900" height="480" aria-label="Asteroid dodging game"></canvas><div class="overlay" id="gameOverlay"><div class="overlaybox"><div class="symbol">✧</div><h3 id="overlayTitle">Ready for launch?</h3><p id="overlayText">Move with WASD or arrow keys. Avoid asteroids and collect glowing energy orbs.</p><button class="btn primary" id="startGame">Start flight</button></div></div></div><div class="mobilecontrols"><button data-steer="left">←</button><button data-steer="up">↑</button><button data-steer="down">↓</button><button data-steer="right">→</button></div><div class="micro" style="padding:9px 2px 1px">WASD / ARROW KEYS · AVOID ROCKS · COLLECT ORBS</div></div>
+  <aside class="panel gameside"><h3>Flight telemetry</h3><div class="side-stat"><span>Current score</span><b id="currentScore">000</b></div><div class="side-stat"><span>Energy collected</span><b id="energyCount">00</b></div><div class="side-stat"><span>Flight time</span><b id="flightTime">00:00</b></div><div class="side-stat"><span>Hull integrity</span><b id="hull">100%</b></div><div class="hint">Keep moving. Small corrections are safer than sharp turns. Each energy orb grants bonus points.</div></aside></div>
+</section>
+</main>
+<footer class="footer"><span>QUANTUM EXPEDITION / ENDLESS FRONTIER</span><span>FICTIONAL GAME UNIVERSE</span><span>BUILD · EXPLORE · DISCOVER ✦</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+(() => {
+const $=id=>document.getElementById(id), SAVE_KEY="quantum-expedition-save-v2";
+const STARTER={id:"sector-0",index:0,name:"Solstice Reach",description:"THE STARTING SYSTEM",planets:[
+{id:"helion",name:"Helion",type:"ROCKY WORLD",environment:"Copper deserts and ancient mineral formations shimmer beneath thin amber clouds.",hazard:"LOW",range:10,yield:20,credits:15,color:["#ffe2a0","#c66c63","#512e68"],glow:"rgba(245,143,125,.25)",report:"Crystalline structures beneath the surface contain unusual quantum particles."},
+{id:"cryora",name:"Cryora",type:"ICE GIANT",environment:"A blue-violet giant with fast storms and rings of glittering frozen fragments.",hazard:"HIGH",range:18,yield:30,credits:22,color:["#d6dcff","#7471b6","#272953"],glow:"rgba(150,145,255,.24)",report:"A powerful magnetic field surrounds rare frozen energy crystals."},
+{id:"thalassa",name:"Thalassa",type:"OCEAN WORLD",environment:"A deep green ocean world. Warm seas and volcanic islands hide beneath immense clouds.",hazard:"MEDIUM",range:24,yield:25,credits:18,color:["#b8efc2","#438f7d","#183c52"],glow:"rgba(111,230,170,.22)",report:"Complex organic compounds are dissolved in the upper ocean."},
+{id:"cinder",name:"Cinder",type:"DESERT MOON",environment:"A quiet amber moon covered in dunes, deep canyons and glass-like impact craters.",hazard:"MEDIUM",range:30,yield:35,credits:25,color:["#f6d6ad","#b77b50","#523a5e"],glow:"rgba(245,185,126,.23)",report:"Reflective mineral shards beneath the dunes carry a repeating signal."}]};
+const A=["Vega","Orion","Lyra","Neris","Astra","Kestrel","Vesper","Eidolon","Caelum","Arden","Morrow","Sable","Aster","Nivalis","Ophira","Tethys"],B=["Prime","Reach","Haven","Drift","Crown","Fall","Deep","Rise","Gate","Veil","Rest","Expanse"],T=["ROCKY WORLD","ICE MOON","OCEAN WORLD","GAS GIANT","DESERT PLANET","VOLCANIC WORLD","FROZEN MOON","CRYSTAL PLANET"],E=["Basalt plains stretch beneath a pale atmosphere, interrupted by deep impact valleys.","A frozen crust covers a hidden ocean. Blue fractures glow beneath the ice.","Storm systems circle the planet while mineral deposits reflect its distant star.","Volcanic islands break through a dark ocean beneath thick clouds.","Geometric formations rise from a wind-carved desert."],H=["LOW","MEDIUM","HIGH"],C=[["#f5c18a","#a35f5c","#36264d"],["#c1ddff","#6273a8","#25335a"],["#b9e8af","#438a74","#1b3d4c"],["#f1c6a0","#a56e50","#4d354f"],["#d7b6f5","#8065ac","#30234f"],["#a7dedb","#397e8d","#1a3351"]];
+const fresh=()=>({version:2,fuel:100,credits:120,data:0,score:0,ship:"aether",unlockedShips:["aether"],currentSector:0,currentPlanetId:"helion",scanned:[],visited:["helion"],sectors:{"0":STARTER},missionsDone:[],relics:[],flightBest:0,flightRuns:0,log:["Quantum Expedition launched.","Star chart downloaded."]});
+function load(){try{let v=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(v)return{...fresh(),...v,sectors:v.sectors||{"0":STARTER},scanned:Array.isArray(v.scanned)?v.scanned:[],visited:Array.isArray(v.visited)?v.visited:["helion"],unlockedShips:Array.isArray(v.unlockedShips)?v.unlockedShips:["aether"],missionsDone:Array.isArray(v.missionsDone)?v.missionsDone:[],relics:Array.isArray(v.relics)?v.relics:[],log:Array.isArray(v.log)?v.log:fresh().log};}catch(e){console.warn("Save load failed; starting a fresh expedition.",e)}return fresh()}
+let state=load(),toastTimer;
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){console.warn(e);toast("Could not save: browser storage may be full.")}};
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2500)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addLog(s){state.log.unshift(s);state.log=state.log.slice(0,6);drawLog();save()}
+function drawLog(){$("activityLog").innerHTML=state.log.map((x,i)=>`<div class="logrow"><span class="logicon">${i?"⌁":"✧"}</span><div>${esc(x)}<small>${i?"EXPEDITION RECORD":"LATEST ENTRY"}</small></div></div>`).join("")}function drawRelicArchive() {
+    const list = $("relicArchiveList");
+    const count = state.relics.length;
+
+    $("relicCount").textContent =
+        `${count} / ${RELIC_CATALOGUE.length} RECOVERED`;
+
+    if (count === 0) {
+        list.innerHTML =
+            '<p class="copy">No relics recovered yet. Keep exploring.</p>';
+        return;
+    }
+
+    list.innerHTML = state.relics.map(relic => `
+        <div class="logrow">
+            <span class="logicon">✧</span>
+            <div>
+                <strong>${esc(relic.name)}</strong>
+                <small>${esc(relic.rarity)} / FOUND ON ${esc(relic.foundOn)}</small>
+                <div>${esc(relic.description)}</div>
+            </div>
+        </div>
+    `).join("");
+}
+function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}}
+function makeSector(i){if(state.sectors[String(i)])return state.sectors[String(i)];let r=rng((0x51A7C0DE+Math.imul(i+17,2654435761))>>>0),name=A[Math.floor(r()*A.length)]+" "+B[Math.floor(r()*B.length)],planets=[];
+for(let n=0;n<3;n++){let color=C[Math.floor(r()*C.length)],haz=H[Math.min(2,Math.floor(r()*3)+(i>3?1:0))];planets.push({id:`s${i}-p${n}`,name:A[Math.floor(r()*A.length)]+"-"+Math.floor(r()*800+100),type:T[Math.floor(r()*T.length)],environment:E[Math.floor(r()*E.length)],hazard:haz,range:12+i*5+n*7,yield:18+Math.floor(r()*25)+Math.min(i*2,30),credits:12+Math.floor(r()*16)+Math.min(i,20),color,glow:"rgba(120,174,235,.22)",report:"The scan reveals a distinctive mineral signature and a faint electromagnetic anomaly."})}
+let sector={id:"sector-"+i,index:i,name,description:`UNCHARTED FRONTIER / SECTOR ${String(i).padStart(2,"0")}`,planets};state.sectors[String(i)]=sector;save();return sector}
+const EREBUS={id:"erebus",name:"Erebus",type:"ANCIENT WORLD",environment:"A lightless world wrapped in violet auroras. Beneath its surface lies a vast silent city built by a civilization that vanished before recorded human history.",hazard:"HIGH",range:40,yield:60,credits:50,color:["#b4a0ff","#443b7e","#0c1732"],glow:"rgba(165,138,255,.3)",report:"DISCOVERY: An immense abandoned city lies beneath the surface. Its architecture is unlike anything human. The Aethryn civilization is real — but its disappearance remains unexplained."};const RELIC_CATALOGUE = [
+    {
+        id: "aethryn_core",
+        name: "Aethryn Core",
+        description: "A mysterious energy source from the lost civilization.",
+        rarity: "RARE"
+    },
+    {
+        id: "star_fragment",
+        name: "Star Fragment",
+        description: "A fragment containing traces of ancient stellar energy.",
+        rarity: "COMMON"
+    },
+    {
+        id: "void_crystal",
+        name: "Void Crystal",
+        description: "A strange crystal that seems to bend surrounding light.",
+        rarity: "EPIC"
+    },
+    {
+        id: "ancient_key",
+        name: "Ancient Key",
+        description: "An unidentified device bearing Aethryn symbols.",
+        rarity: "LEGENDARY"
+    }
+];
+function awardRelic(planet) {
+    const isErebus = planet.id === "erebus";
+
+    // Normal planets have a 35% relic discovery chance.
+    if (!isErebus && Math.random() > 0.35) {
+        return null;
+    }
+
+    const available = RELIC_CATALOGUE.filter(relic =>
+        !state.relics.some(found => found.id === relic.id) &&
+        (isErebus || relic.id !== "aethryn_core")
+    );
+
+    if (available.length === 0) return null;
+
+    // Erebus always reveals the Aethryn Core.
+    const relic = isErebus
+        ? RELIC_CATALOGUE.find(item => item.id === "aethryn_core")
+        : available[Math.floor(Math.random() * available.length)];
+
+    state.relics.push({
+        ...relic,
+        foundOn: planet.name
+    });
+
+    return relic;
+}
+if (
+    state.scanned.includes("erebus") &&
+    !state.relics.some(r => r.id === "aethryn_core")
+) {
+    const core = RELIC_CATALOGUE.find(
+        r => r.id === "aethryn_core"
+    );
+
+    state.relics.push({
+        ...core,
+        foundOn: "Erebus"
+    });
+
+    save();
+}
+const allStarter=()=>STARTER.planets.every(p=>state.scanned.includes(p.id)), erebusOpen=()=>allStarter();
+function sector(){return state.sectors[String(state.currentSector)]||STARTER}
+function planetList(){return state.currentSector===0?(erebusOpen()?[...STARTER.planets,EREBUS]:STARTER.planets):makeSector(state.currentSector).planets}
+function selected(){return planetList().find(p=>p.id===state.currentPlanetId)||planetList()[0]}
+function goView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));scrollTo({top:0,behavior:"smooth"});if(id==="flight")resizeGame()}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>goView(b.dataset.view));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goView(b.dataset.go));
+function finishMission(id,reward,name){if(state.missionsDone.includes(id))return;state.missionsDone.push(id);state.credits+=reward;addLog(`Directive complete: ${name}. +${reward} credits.`);toast(`${name} complete / +${reward} CR`)}
+
+// ==========================================
+// ENDLESS DYNAMIC MISSION GENERATOR
+// ==========================================
+
+const DYNAMIC_MISSION_TYPES = {
+    scan: {
+        title: "Planet Survey",
+        description: "Scan new planets and expand the expedition database.",
+        icon: "⌖",
+        targets: [1, 2, 3]
+    },
+    travel: {
+        title: "Frontier Explorer",
+        description: "Travel to unexplored worlds across the galaxy.",
+        icon: "⇢",
+        targets: [1, 2, 3]
+    },
+    data: {
+        title: "Research Collection",
+        description: "Collect additional quantum research data.",
+        icon: "✦",
+        targets: [40, 60, 80, 100]
+    },
+    flight: {
+        title: "Asteroid Challenge",
+        description: "Improve your flight simulator record.",
+        icon: "☄",
+        targets: [100, 150, 200, 250]
+    }
+};
+
+function missionMetric(type) {
+    if (type === "scan") return state.scanned.length;
+    if (type === "travel") return state.visited.length;
+    if (type === "data") return state.data;
+    if (type === "flight") return state.flightBest;
+
+    return 0;
+}
+
+function generateDynamicMission() {
+    const types = Object.keys(DYNAMIC_MISSION_TYPES);
+    const previous = state.dynamicMission?.type;
+
+    let available = types.filter(type => type !== previous);
+
+    if (!available.length) available = types;
+
+    const type = available[Math.floor(Math.random() * available.length)];
+    const definition = DYNAMIC_MISSION_TYPES[type];
+    const target = definition.targets[
+        Math.floor(Math.random() * definition.targets.length)
+    ];
+
+    const reward = Math.round(
+        20 + target * (type === "data" ? 0.35 : type === "flight" ? 0.15 : 12)
+    );
+
+    state.dynamicMissionCount = (state.dynamicMissionCount || 0) + 1;
+
+    state.dynamicMission = {
+        type,
+        target,
+        start: missionMetric(type),
+        reward,
+        number: state.dynamicMissionCount
+    };
+
+    save();
+}
+
+function drawDynamicMission() {
+    if (!state.dynamicMission) {
+        generateDynamicMission();
+    }
+
+    let mission = state.dynamicMission;
+    let definition = DYNAMIC_MISSION_TYPES[mission.type];
+
+    if (!definition) {
+        generateDynamicMission();
+        mission = state.dynamicMission;
+        definition = DYNAMIC_MISSION_TYPES[mission.type];
+    }
+
+    const current = missionMetric(mission.type);
+    const progress = Math.max(0, current - mission.start);
+
+    if (progress >= mission.target) {
+        state.credits += mission.reward;
+
+        addLog(
+            `Dynamic mission complete: ${definition.title}. +${mission.reward} credits.`
+        );
+
+        toast(`${definition.title} complete / +${mission.reward} CR`);
+
+        generateDynamicMission();
+        return drawDynamicMission();
+    }
+
+    const percentage = Math.min(
+        100,
+        Math.round((progress / mission.target) * 100)
+    );
+
+    $("dynamicMissionTitle").textContent =
+        `${definition.icon} ${definition.title}`;
+
+    $("dynamicMissionDescription").textContent =
+        definition.description;
+
+    $("dynamicMissionProgress").style.width =
+        `${percentage}%`;
+
+    $("dynamicMissionStatus").textContent =
+        `${Math.min(progress, mission.target)} / ${mission.target} COMPLETE`;
+
+    $("dynamicMissionReward").textContent =
+        `REWARD / ${mission.reward} CR`;
+
+    $("dynamicMissionNumber").textContent =
+        `CONTRACT #${String(mission.number).padStart(3, "0")} / INFINITE FRONTIER`;
+}
+function drawMissions() {
+    let c = {
+        scan: state.scanned.length > 0,
+        travel: state.visited.some(x => x !== "helion"),
+        data: state.data >= 40,
+        flight: state.flightBest >= 150
+    };
+
+    let r = {
+        scan: 35,
+        travel: 25,
+        data: 30,
+        flight: 40
+    };
+
+    let names = {
+        scan: "First Contact",
+        travel: "Far Traveller",
+        data: "Data Collector",
+        flight: "Asteroid Ace"
+    };
+
+    Object.entries(c).forEach(([k, v]) => {
+        if (v) {
+            finishMission("m-" + k, r[k], names[k]);
+        }
+
+        let n = $("m" + k[0].toUpperCase() + k.slice(1));
+
+        n.textContent = v ? "COMPLETED" : "IN PROGRESS";
+        n.style.color = v ? "var(--green)" : "var(--cyan)";
+    });
+
+    drawDynamicMission();
+}
+function drawHud(){
+    // Mission rewards can change credits, so update missions before the HUD.
+    drawMissions();
+
+    $("fuelHud").textContent=state.fuel;
+    $("creditsHud").textContent=state.credits;
+    $("dataHud").textContent=state.data;
+    $("statScanned").textContent=state.scanned.length;
+    $("statSectors").textContent=Object.keys(state.sectors).length;
+    $("sectorHero").textContent=String(Object.keys(state.sectors).length).padStart(2,"0");
+    $("statScore").textContent=String(state.score).padStart(4,"0");
+    $("statShip").textContent=state.ship[0].toUpperCase()+state.ship.slice(1);
+    $("firstProgress").style.width=state.scanned.length?"100%":"0%";
+    $("firstText").textContent=state.scanned.length?"1 / 1 PLANETS SCANNED":"0 / 1 PLANETS SCANNED";
+    $("bestScore").textContent=String(state.flightBest).padStart(3,"0");
+    drawLog();
+    drawRelicArchive();
+    save();
+}
+function cost(p){return Math.max(5,Math.min(50,Math.ceil(p.range/2)+Math.floor(state.currentSector*1.5)))}
+function drawGalaxy(){let sec=sector(),list=planetList();$("sectorName").textContent=`QX-${String(state.currentSector).padStart(2,"0")} / ${sec.name}`;$("sectorDesc").textContent=sec.description;$("prevSector").disabled=state.currentSector===0;$("nextSector").disabled=state.currentSector===0&&!state.scanned.includes("erebus");$("nextSector").textContent=state.currentSector===0&&!state.scanned.includes("erebus")?"Erebus signal locked":"Next sector →";
+$("erebusNotice").textContent=erebusOpen()?"ANOMALY DETECTED: Erebus is visible. Travel there and scan it to confirm the Aethryn civilization and activate the deep-space beacons.":"Erebus is hidden. Scan all four starter worlds to reveal the anomalous signal.";
+$("planetGrid").innerHTML=list.map(p=>`<button class="panel planetcard ${p.id===state.currentPlanetId?"selected":""}" data-planet="${esc(p.id)}"><div class="sphere" style="background:linear-gradient(135deg,${p.color.join(",")});--glow:${p.glow}"></div><h3>${esc(p.name)}</h3><p>${esc(p.type)} / ${state.currentSector===0?"QX-00":"QX-"+String(state.currentSector).padStart(2,"0")}</p><span class="scanlabel">${state.scanned.includes(p.id)?"✓ SCANNED":p.id==="erebus"?"ANCIENT SIGNAL":"UNEXPLORED"}</span></button>`).join("");
+document.querySelectorAll("[data-planet]").forEach(b=>b.onclick=()=>{state.currentPlanetId=b.dataset.planet;drawGalaxy()});
+let p=selected();$("planetType").textContent=p.type;$("planetName").textContent=p.name;$("planetDescription").textContent=p.environment;$("planetRange").textContent=`RANGE / ${p.range} AU`;$("planetHazard").textContent=`HAZARD / ${p.hazard}`;$("planetYield").textContent=`DATA YIELD / ${p.yield}`;$("scanBtn").textContent=state.scanned.includes(p.id)?"✓ Already scanned":"◈ Scan planet";$("scanBtn").disabled=state.scanned.includes(p.id);$("travelBtn").textContent=state.visited.includes(p.id)?"Already visited":`Travel / ${cost(p)} fuel`;$("travelBtn").disabled=state.visited.includes(p.id);$("scanResult").classList.remove("show")}
+$("travelBtn").onclick=()=>{let p=selected();if(!p||state.visited.includes(p.id))return;if(p.id==="erebus"&&!erebusOpen()){toast("Erebus signal is still hidden.");return}let c=cost(p);if(state.fuel<c){toast("Not enough fuel. Refuel or call emergency rescue.");return}state.fuel-=c;state.visited.push(p.id);state.score+=20;addLog(`Arrived at ${p.name}. Navigation coordinates updated.`);drawHud();drawGalaxy();toast(`Arrival confirmed / ${p.name}`)}
+$("prevSector").onclick=()=>{if(state.currentSector<=0)return;state.currentSector--;state.currentPlanetId=planetList()[0].id;drawGalaxy();save()}
+$("nextSector").onclick=()=>{if(state.currentSector===0&&!state.scanned.includes("erebus")){toast("Scan Erebus to activate the beacons.");return}if(state.currentSector===0&&!state.visited.includes("erebus")){toast("Travel to Erebus before entering the deep frontier.");return}if(state.fuel<35){toast("A sector jump needs 35 fuel. Refuel or call rescue.");return}state.fuel-=35;state.currentSector++;let s=makeSector(state.currentSector);state.currentPlanetId=s.planets[0].id;state.score+=75;addLog(`Jump complete. New sector discovered: ${s.name}.`);drawHud();drawGalaxy();toast(`New frontier sector / ${s.name}`)}
+$("rescueBtn").onclick=()=>{if(state.fuel>=35){toast("Rescue beacon is available when fuel is below 35.");return}state.fuel=40;state.credits=Math.max(0,state.credits-10);state.currentSector=0;state.currentPlanetId="helion";if(!state.visited.includes("helion"))state.visited.push("helion");addLog("Emergency rescue activated. Returned to Solstice Reach with 40 fuel.");drawHud();drawGalaxy();toast("Rescue complete / 40 fuel restored")}
+$("refuelCommand").onclick=()=>{if(state.fuel>=100){toast("Fuel tank is full.");return}if(state.credits<20){toast("You need 20 credits to refuel.");return}state.credits-=20;state.fuel=Math.min(100,state.fuel+25);addLog("Refuelled at the command deck. +25 fuel.");drawHud();toast("Refuel complete / +25 fuel")}
+function drawShips(){document.querySelectorAll(".shipSelect").forEach(b=>{let s=b.dataset.ship,c=Number(b.dataset.cost),ok=state.unlockedShips.includes(s);b.textContent=state.ship===s?"Selected":ok?"Select ship":`Unlock / ${c} CR`;b.classList.toggle("primary",state.ship===s)})}
+document.querySelectorAll(".shipSelect").forEach(b=>b.onclick=()=>{let s=b.dataset.ship,c=Number(b.dataset.cost);if(s===state.ship){toast("This ship is already selected.");return}if(!state.unlockedShips.includes(s)){if(state.credits<c){toast("Not enough credits.");return}state.credits-=c;state.unlockedShips.push(s)}state.ship=s;addLog(`${s[0].toUpperCase()+s.slice(1)} selected in the hangar.`);drawHud();drawShips();toast("Spacecraft selected.")});
+
+const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");let cw=900,ch=480,playing=false,raf=0,last=0,elapsed=0,spawn=0,orbClock=0,flightScore=0,energy=0,hull=100,player={x:450,y:405,r:13,speed:310},rocks=[],orbs=[],keys={},stars=Array.from({length:75},()=>({x:Math.random()*900,y:Math.random()*480,s:Math.random()*1.4+.3}));
+function resizeGame(){let r=canvas.getBoundingClientRect();if(r.width)canvas.style.height=Math.min(410,r.width/(900/480))+"px"}
+function drawShip(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle="#70f1df";ctx.shadowBlur=18;ctx.shadowColor="#70f1df";ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(12,13);ctx.lineTo(0,8);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(0,-2,3,0,7);ctx.fill();ctx.restore()}
+function drawGame(){ctx.clearRect(0,0,cw,ch);ctx.fillStyle="#080e1e";ctx.fillRect(0,0,cw,ch);ctx.fillStyle="#dbe7ff";for(let s of stars){s.y+=playing?1.1:.25;if(s.y>ch){s.y=0;s.x=Math.random()*cw}ctx.globalAlpha=.3+s.s/2.5;ctx.fillRect(s.x,s.y,s.s,s.s)}ctx.globalAlpha=1;for(let o of orbs){ctx.save();ctx.shadowBlur=20;ctx.shadowColor="#70f1df";ctx.fillStyle="#70f1df";ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.restore()}for(let r of rocks){ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.fillStyle="#7484a7";ctx.strokeStyle="#b6c3df";ctx.beginPath();for(let i=0;i<8;i++){let a=i*Math.PI/4,rad=r.r*(.78+(i%3)*.1),x=Math.cos(a)*rad,y=Math.sin(a)*rad;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}drawShip(player.x,player.y);ctx.fillStyle="#70f1df";ctx.font="12px monospace";ctx.fillText("SCORE "+String(flightScore).padStart(3,"0"),17,24)}
+function startFlight(){cancelAnimationFrame(raf);playing=true;elapsed=0;spawn=0;orbClock=0;flightScore=0;energy=0;hull=100;player={x:cw/2,y:ch-65,r:13,speed:310};rocks=[];orbs=[];keys={};$("currentScore").textContent="000";$("energyCount").textContent="00";$("flightTime").textContent="00:00";$("hull").textContent="100%";$("gameOverlay").classList.add("hidden");last=performance.now();raf=requestAnimationFrame(loop)}
+function endFlight(){playing=false;cancelAnimationFrame(raf);state.flightRuns++;state.flightBest=Math.max(state.flightBest,flightScore);state.score+=flightScore;let earn=Math.floor(flightScore/25);state.credits+=earn;addLog(`Flight complete. Score ${flightScore}; earned ${earn} credits.`);$("overlayTitle").textContent="Flight complete";$("overlayText").textContent=`Score: ${flightScore}. Energy orbs: ${energy}. Credits earned: ${earn}. Try again to beat your record.`;$("startGame").textContent="Fly again";$("gameOverlay").classList.remove("hidden");drawHud();drawGame()}
+
+function loop(now) {
+    if (!playing) return;
+
+    const dt = Math.min((now - last) / 1000, 0.035);
+    last = now;
+    elapsed += dt;
+    spawn += dt;
+    orbClock += dt;
+
+    if (keys.ArrowLeft || keys.a || keys.A) player.x -= player.speed * dt;
+    if (keys.ArrowRight || keys.d || keys.D) player.x += player.speed * dt;
+    if (keys.ArrowUp || keys.w || keys.W) player.y -= player.speed * dt;
+    if (keys.ArrowDown || keys.s || keys.S) player.y += player.speed * dt;
+
+    player.x = Math.max(20, Math.min(cw - 20, player.x));
+    player.y = Math.max(35, Math.min(ch - 20, player.y));
+
+    const difficulty = 1 + Math.min(elapsed / 55, 1.4);
+
+    if (spawn > 0.78 / difficulty) {
+        spawn = 0;
+        const r = 13 + Math.random() * 18;
+        rocks.push({
+            x: 25 + Math.random() * (cw - 50),
+            y: -30,
+            r,
+            vy: 130 + Math.random() * 95 * difficulty,
+            rot: Math.random() * 6
+        });
+    }
+
+    if (orbClock > 2.5) {
+        orbClock = 0;
+        orbs.push({
+            x: 25 + Math.random() * (cw - 50),
+            y: -20,
+            r: 7,
+            vy: 125
+        });
+    }
+
+    rocks.forEach(r => {
+        r.y += r.vy * dt;
+        r.rot += dt;
+    });
+
+    orbs.forEach(o => o.y += o.vy * dt);
+
+    rocks = rocks.filter(r => r.y < ch + 40);
+    orbs = orbs.filter(o => o.y < ch + 20);
+
+    for (let i = rocks.length - 1; i >= 0; i--) {
+        const r = rocks[i];
+
+        if (Math.hypot(r.x - player.x, r.y - player.y) < r.r + player.r - 3) {
+            rocks.splice(i, 1);
+
+            const damage = Math.max(10, 34 - (state.upgrades.shield || 0) * 8);
+            hull -= damage;
+            $("hull").textContent = Math.max(0, hull) + "%";
+
+            if (hull <= 0) {
+                drawGame();
+                endFlight();
+                return;
+            }
+        }
+    }
+
+    for (let i = orbs.length - 1; i >= 0; i--) {
+        const o = orbs[i];
+
+        if (Math.hypot(o.x - player.x, o.y - player.y) < o.r + player.r) {
+            orbs.splice(i, 1);
+            energy++;
+            flightScore += 30;
+        }
+    }
+
+    flightScore += Math.floor(dt * 8);
+
+    $("currentScore").textContent = String(flightScore).padStart(3, "0");
+    $("energyCount").textContent = String(energy).padStart(2, "0");
+
+    const t = Math.floor(elapsed);
+    $("flightTime").textContent =
+        String(Math.floor(t / 60)).padStart(2, "0") +
+        ":" +
+        String(t % 60).padStart(2, "0");
+
+    drawGame();
+    raf = requestAnimationFrame(loop);
+}
+
+$("startGame").onclick=startFlight;addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();keys[e.key]=true});addEventListener("keyup",e=>keys[e.key]=false);addEventListener("blur",()=>keys={});
+document.querySelectorAll("[data-steer]").forEach(b=>{let k={left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown"}[b.dataset.steer];b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+function starfield(){let c=$("stars"),g=c.getContext("2d"),a=[];function size(){c.width=innerWidth;c.height=innerHeight;a=Array.from({length:Math.min(160,Math.floor(innerWidth*innerHeight/6500))},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()+.2,t:Math.random()*6,s:Math.random()*.015+.003}))}function frame(){g.clearRect(0,0,c.width,c.height);a.forEach(p=>{p.t+=p.s;g.globalAlpha=.15+Math.abs(Math.sin(p.t))*.5;g.fillStyle="#deebff";g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;requestAnimationFrame(frame)}addEventListener("resize",size);size();frame()}
+if(!state.sectors["0"])state.sectors["0"]=STARTER;
+if(state.currentSector>0)makeSector(state.currentSector);
+if(!String(state.currentPlanetId).startsWith("s")&&!["helion","cryora","thalassa","cinder","erebus"].includes(state.currentPlanetId))state.currentPlanetId="helion";
+// Ship upgrades are added below before the game starts.
+// ==========================================
+// SHIP UPGRADE SYSTEM
+// ==========================================
+
+// Load or initialise saved upgrade levels.
+state.upgrades = {
+    engine: 0,
+    scanner: 0,
+    shield: 0,
+    ...(state.upgrades || {})
+};
+
+for (const type of ["engine", "scanner", "shield"]) {
+    state.upgrades[type] = Math.max(
+        0,
+        Math.min(3, Number(state.upgrades[type]) || 0)
+    );
+}
+
+const UPGRADE_COSTS = {
+    engine: [40, 75, 110],
+    scanner: [45, 80, 115],
+    shield: [40, 75, 110]
+};
+
+// Replace the Hangar placeholder with upgrade cards.
+const upgradePlaceholder = document.querySelector("#hangar .todo");
+
+if (upgradePlaceholder) {
+    upgradePlaceholder.outerHTML = `
+        <div class="sectionhead">
+            <div>
+                <div class="kicker">Engineering / Modules</div>
+                <h2>Ship upgrades</h2>
+            </div>
+            <div class="micro">MAX LEVEL / 3</div>
+        </div>
+
+        <div class="ships">
+            <article class="panel ship">
+                <div class="shipart">⚡</div>
+                <div class="micro">PROPULSION SYSTEM</div>
+                <h3>Engine Booster</h3>
+                <p>Reduces fuel consumption during interplanetary travel.</p>
+                <div class="shipstats">
+                    <span><b id="engineLevel">0 / 3</b>LEVEL</span>
+                    <span><b>12%</b>FUEL SAVED / LEVEL</span>
+                </div>
+                <button class="btn primary small upgradeBtn" data-upgrade="engine">Upgrade</button>
+            </article>
+
+            <article class="panel ship">
+                <div class="shipart" style="color:var(--violet)">⌖</div>
+                <div class="micro">DEEP SCAN SYSTEM</div>
+                <h3>Quantum Scanner</h3>
+                <p>Increases scan data and relic discovery chances.</p>
+                <div class="shipstats">
+                    <span><b id="scannerLevel">0 / 3</b>LEVEL</span>
+                    <span><b>15%</b>DATA BONUS / LEVEL</span>
+                </div>
+                <button class="btn primary small upgradeBtn" data-upgrade="scanner">Upgrade</button>
+            </article>
+
+            <article class="panel ship">
+                <div class="shipart" style="color:var(--gold)">⬡</div>
+                <div class="micro">DEFENCE SYSTEM</div>
+                <h3>Hull Shield</h3>
+                <p>Reduces damage taken from asteroid collisions.</p>
+                <div class="shipstats">
+                    <span><b id="shieldLevel">0 / 3</b>LEVEL</span>
+                    <span><b>8</b>LESS DAMAGE / LEVEL</span>
+                </div>
+                <button class="btn primary small upgradeBtn" data-upgrade="shield">Upgrade</button>
+            </article>
+        </div>
+    `;
+}
+
+// Update the Hangar description.
+const hangarDescription = document.querySelector("#hangar .pagetitle p");
+if (hangarDescription) {
+    hangarDescription.textContent =
+        "Select spacecraft and improve their propulsion, scanner and defensive systems.";
+}
+
+// ENGINE: Reduce travel fuel costs.
+cost = function(p) {
+    const base = Math.max(
+        5,
+        Math.min(
+            50,
+            Math.ceil(p.range / 2) +
+            Math.floor(state.currentSector * 1.5)
+        )
+    );
+
+    return Math.max(
+        5,
+        Math.ceil(base * (1 - state.upgrades.engine * 0.12))
+    );
+};
+
+// SCANNER: Increase relic discovery chance.
+awardRelic = function(planet) {
+    const isErebus = planet.id === "erebus";
+    const chance = 0.35 + state.upgrades.scanner * 0.10;
+
+    if (!isErebus && Math.random() > chance) return null;
+
+    const available = RELIC_CATALOGUE.filter(relic =>
+        !state.relics.some(found => found.id === relic.id) &&
+        (isErebus || relic.id !== "aethryn_core")
+    );
+
+    if (!available.length) return null;
+
+    const relic = isErebus
+        ? RELIC_CATALOGUE.find(item => item.id === "aethryn_core")
+        : available[Math.floor(Math.random() * available.length)];
+
+    state.relics.push({
+        ...relic,
+        foundOn: planet.name
+    });
+
+    return relic;
+};
+
+// SCANNER: Replace the planet scanning handler.
+$("scanBtn").onclick = () => {
+    const p = selected();
+
+    if (!p || state.scanned.includes(p.id)) return;
+
+    state.scanned.push(p.id);
+
+    const dataYield = Math.round(
+        p.yield * (1 + state.upgrades.scanner * 0.15)
+    );
+
+    state.data += dataYield;
+    state.credits += p.credits;
+    state.score += 50;
+
+    const relic = awardRelic(p);
+
+    let msg = `SCAN COMPLETE: ${p.report} +${dataYield} quantum data, +${p.credits} credits and +50 points.`;
+
+    if (relic) {
+        msg += ` RELIC RECOVERED: ${relic.name} (${relic.rarity})`;
+    }
+
+    $("scanResult").textContent = msg;
+    $("scanResult").classList.add("show");
+
+    if (p.id === "erebus") {
+        addLog("Erebus uncovered. The Aethryn civilization is confirmed. Deep-space beacons are active.");
+        toast("AETHRYN SIGNAL CONFIRMED / DEEP SPACE UNLOCKED");
+    } else {
+        addLog(`${p.name} scanned. Quantum signature recorded.`);
+        toast(`${p.name} scanned / data collected`);
+    }
+
+    drawHud();
+    drawGalaxy();
+
+    $("scanResult").textContent = msg;
+    $("scanResult").classList.add("show");
+};
+
+
+
+// Draw upgrade levels and prices.
+function drawUpgrades() {
+    for (const type of ["engine", "scanner", "shield"]) {
+        const level = state.upgrades[type];
+        const button = document.querySelector(
+            `[data-upgrade="${type}"]`
+        );
+        const label = $(`${type}Level`);
+
+        if (!button || !label) continue;
+
+        label.textContent = `${level} / 3`;
+
+        if (level >= 3) {
+            button.textContent = "MAX LEVEL";
+            button.disabled = true;
+        } else {
+            button.textContent =
+                `Upgrade / ${UPGRADE_COSTS[type][level]} CR`;
+            button.disabled = false;
+        }
+    }
+}
+
+// Purchase upgrades.
+document.querySelectorAll(".upgradeBtn").forEach(button => {
+    button.onclick = () => {
+        const type = button.dataset.upgrade;
+        const level = state.upgrades[type];
+
+        if (level >= 3) return;
+
+        const price = UPGRADE_COSTS[type][level];
+
+        if (state.credits < price) {
+            toast(`Not enough credits. You need ${price} CR.`);
+            return;
+        }
+
+        state.credits -= price;
+        state.upgrades[type]++;
+
+        addLog(
+            `${type.toUpperCase()} upgraded to level ${state.upgrades[type]}.`
+        );
+
+        drawHud();
+        drawUpgrades();
+        save();
+
+        toast(`${type.toUpperCase()} UPGRADED / LEVEL ${state.upgrades[type]}`);
+    };
+});
+
+// Initial game rendering.
+starfield();
+resizeGame();
+drawGame();
+drawHud();
+drawGalaxy();
+drawShips();  
+drawUpgrades();
+
+})();
+</script>
+</body>
+</html>
